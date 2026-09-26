@@ -4,6 +4,13 @@ from datetime import datetime, timezone
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
+from app.db.base import Base
+from app.db.session import engine
+import app.models  # noqa: F401
+from app.api import api_router
+
+# Ensure tables are created automatically
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -19,6 +26,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Mount domain API routers under /api
+app.include_router(api_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/")
