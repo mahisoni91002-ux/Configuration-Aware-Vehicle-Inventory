@@ -1,10 +1,12 @@
-"""API router for Configuration validation and creation."""
+"""API router for Configuration validation, creation, and listing."""
 
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.db.session import get_db
 from app.models.feature import Feature, Package
 from app.models.configuration import Configuration
+from app.models.vehicle import Trim, VehicleModel
 from app.schemas.configuration import (
     ConfigurationValidateRequest,
     ConfigurationValidateResponse,
@@ -14,6 +16,21 @@ from app.schemas.configuration import (
 from app.services.configuration_engine import ConfigurationEngine
 
 router = APIRouter(tags=["Configurations"])
+
+
+@router.get("/configurations", response_model=List[ConfigurationResponse])
+def get_configurations(db: Session = Depends(get_db)):
+    """Retrieve all saved configurations with trims, features, and packages."""
+    return (
+        db.query(Configuration)
+        .options(
+            joinedload(Configuration.trim).joinedload(Trim.model).joinedload(VehicleModel.make),
+            joinedload(Configuration.features),
+            joinedload(Configuration.packages),
+        )
+        .order_by(Configuration.created_at.desc())
+        .all()
+    )
 
 
 @router.post("/configurations/validate", response_model=ConfigurationValidateResponse)
