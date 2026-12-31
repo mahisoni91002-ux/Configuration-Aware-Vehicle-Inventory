@@ -1,3 +1,4 @@
+import DemandPrediction from '../components/DemandPrediction';
 import React, { useState, useEffect } from 'react';
 import {
   Car,
@@ -215,7 +216,8 @@ export const DashboardPage = ({ setActiveTab, onSelectVehicleForConfig }) => {
           </span>
         </div>
       </div>
-
+{/* Vehicle Demand Prediction */}
+<DemandPrediction inventory={inventory} />
       {/* Visual Analytics Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Chart 1: Stock Status Distribution */}
